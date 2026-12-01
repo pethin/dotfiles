@@ -1,0 +1,87 @@
+[branch]
+	sort = "-committerdate"
+
+[color]
+	ui = "auto"
+
+[commit]
+	gpgSign = true
+
+[core]
+	autocrlf = "input"
+	eol = "lf"
+	precomposeunicode = "false"
+	symlinks = "true"
+	trustctime = "false"
+	untrackedCache = "true"
+
+[credential "https://gist.github.com"]
+	helper = ""
+	helper = "/opt/homebrew/bin/gh auth git-credential"
+
+[credential "https://github.com"]
+	helper = ""
+	helper = "/opt/homebrew/bin/gh auth git-credential"
+
+[diff]
+	renames = "copies"
+
+[diff "bin"]
+	textconv = "hexdump -v -C"
+
+[fetch]
+	prune = "true"
+
+[filter "lfs"]
+	clean = "/opt/homebrew/bin/git-lfs clean -- %f"
+	process = "/opt/homebrew/bin/git-lfs filter-process"
+	required = true
+	smudge = "/opt/homebrew/bin/git-lfs smudge -- %f"
+
+[format]
+	signOff = "yes"
+
+[gpg]
+	format = "openpgp"
+
+[gpg "openpgp"]
+	program = "/usr/local/MacGPG2/bin/gpg"
+
+[gpg "x509"]
+	program = "/opt/homebrew/bin/gitsign"
+
+[init]
+	defaultBranch = "main"
+
+[merge]
+	conflictStyle = "zdiff3"
+	log = "true"
+
+[pull]
+	rebase = "true"
+
+[push]
+	followTags = true
+
+[rebase]
+	autosquash = "true"
+
+[rerere]
+	autoupdate = "true"
+	enabled = "true"
+
+[sendemail]
+	annotate = "yes"
+	smtpencryption = "tls"
+	smtpserver = "smtp.mail.me.com"
+	smtpserverport = "587"
+	smtpuser = "peter@phn.sh"
+
+[tag]
+	forceSignAnnotated = "true"
+	gpgSign = true
+
+[user]
+	email = "peter@phn.sh"
+	name = "Peter Nguyen"
+	signingKey = "EC65AD5C0718F688BE8677D5009A5BD1B3A9F56D"

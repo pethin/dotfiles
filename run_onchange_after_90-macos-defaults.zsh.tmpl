@@ -1,0 +1,323 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+set -euo pipefail
+umask 077
+
+osascript -e 'tell application "System Settings" to quit' &>/dev/null || true
+
+typeset -A skipped_sandbox_domains=()
+
+sandbox_defaults_write() {
+  local label="$1"
+  local target="$2"
+  shift 2
+  if ! defaults write "$target" "$@" 2>/dev/null; then
+    skipped_sandbox_domains["$label"]=1
+  fi
+}
+
+###############################################################################
+# NSGlobalDomain                                                              #
+###############################################################################
+
+defaults write NSGlobalDomain AppleShowScrollBars -string "Always"
+defaults write NSGlobalDomain AppleSpacesSwitchOnActivate -bool false
+defaults write NSGlobalDomain NSUseAnimatedFocusRing -bool false
+defaults write NSGlobalDomain NSToolbarTitleViewRolloverDelay -float 0.0
+defaults write NSGlobalDomain NSWindowResizeTime -float 0.001
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode2 -bool true
+defaults write NSGlobalDomain PMPrintingExpandedStateForPrint -bool true
+defaults write NSGlobalDomain PMPrintingExpandedStateForPrint2 -bool true
+defaults write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
+defaults write NSGlobalDomain NSTextShowsControlCharacters -bool true
+defaults write NSGlobalDomain NSDisableAutomaticTermination -bool false
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+defaults write NSGlobalDomain KeyRepeat -int 1
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+defaults write NSGlobalDomain com.apple.keyboard.fnState -bool true
+defaults write NSGlobalDomain AppleFontSmoothing -int 1
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+defaults write NSGlobalDomain WebKitDeveloperExtras -bool true
+defaults write NSGlobalDomain NSPreferredWebServices -dict \
+  NSWebServicesProviderWebSearch '<dict><key>NSDefaultDisplayName</key><string>Google</string><key>NSProviderIdentifier</key><string>com.google.www</string></dict>'
+
+# Live system preferences
+defaults write NSGlobalDomain AppleInterfaceStyleSwitchesAutomatically -bool true
+defaults write NSGlobalDomain AppleMeasurementUnits -string "Centimeters"
+defaults write NSGlobalDomain AppleMetricUnits -bool true
+defaults write NSGlobalDomain AppleMiniaturizeOnDoubleClick -bool false
+defaults write NSGlobalDomain SLSMenuBarUseBlurredAppearance -bool true
+defaults write NSGlobalDomain NSGlassTintAmount -float 1.0
+defaults write NSGlobalDomain com.apple.springing.enabled -bool true
+defaults write NSGlobalDomain com.apple.springing.delay -float 0.5
+defaults write NSGlobalDomain com.apple.trackpad.forceClick -bool true
+
+###############################################################################
+# Siri & Apple Intelligence                                                   #
+###############################################################################
+
+defaults write com.apple.Siri ConfirmSiriInvokedViaEitherCmdTwice -bool false
+defaults write com.apple.Siri StatusMenuVisible -bool true
+
+defaults write com.apple.assistant.support "Search Queries Data Sharing Status" -int 2
+defaults write com.apple.assistant.support "Siri Data Sharing Opt-In Status" -int 2
+
+if AccountDSID="$(/usr/libexec/PlistBuddy -c "print Accounts:0:AccountDSID" "$HOME/Library/Preferences/MobileMeAccounts.plist" 2>/dev/null)" && [[ -n "$AccountDSID" ]]; then
+  defaults write "$HOME/Library/Preferences/com.apple.CloudSubscriptionFeatures.optIn" "$AccountDSID" -bool true
+fi
+
+###############################################################################
+# LaunchServices, WindowManager, Dock, Menu Bar                               #
+###############################################################################
+
+defaults write com.apple.LaunchServices LSQuarantine -bool false
+
+defaults write com.apple.WindowManager GloballyEnabled -bool false
+defaults write com.apple.WindowManager AppWindowGroupingBehavior -bool true
+defaults write com.apple.WindowManager AutoHide -bool true
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool true
+defaults write com.apple.WindowManager HideDesktop -bool true
+defaults write com.apple.WindowManager StageManagerHideWidgets -bool true
+defaults write com.apple.WindowManager StandardHideDesktopIcons -bool false
+defaults write com.apple.WindowManager StandardHideWidgets -bool false
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false
+defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+
+defaults write com.apple.dock mineffect -string "scale"
+defaults write com.apple.dock launchanim -bool false
+defaults write com.apple.dock expose-animation-duration -float 0.1
+defaults write com.apple.dock expose-group-apps -bool false
+defaults write com.apple.dock wvous-br-corner -int 1
+defaults write com.apple.dock wvous-br-modifier -int 0
+
+defaults write com.apple.menuextra.clock ShowAMPM -bool true
+defaults write com.apple.menuextra.clock ShowDate -int 0
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool true
+
+###############################################################################
+# Screen Capture, Printing, Bluetooth, Screen Saver                           #
+###############################################################################
+
+defaults write com.apple.print.PrintingPrefs "Quit When Finished" -bool true
+defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int 40
+
+defaults write com.apple.screensaver askForPassword -int 1
+defaults write com.apple.screensaver askForPasswordDelay -int 0
+
+defaults write com.apple.screencapture type -string "png"
+defaults write com.apple.screencapture disable-shadow -bool true
+
+###############################################################################
+# Finder, Desktop Services, Disk Images, Network Browser                      #
+###############################################################################
+
+defaults write com.apple.finder QuitMenuItem -bool true
+defaults write com.apple.finder DisableAllAnimations -bool true
+defaults write com.apple.finder NewWindowTarget -string "PfLo"
+defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}/"
+defaults write com.apple.finder ShowStatusBar -bool true
+defaults write com.apple.finder ShowPathbar -bool true
+defaults write com.apple.finder _FXShowPosixPathInTitle -bool true
+defaults write com.apple.finder _FXSortFoldersFirst -bool true
+defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
+defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
+defaults write com.apple.finder OpenWindowForNewRemovableDisk -bool true
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool true
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool false
+defaults write com.apple.finder ShowRemovableMediaOnDesktop -bool true
+
+/usr/libexec/PlistBuddy -c "Set :DesktopViewSettings:IconViewSettings:arrangeBy grid" "$HOME/Library/Preferences/com.apple.finder.plist" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Set :FK_StandardViewSettings:IconViewSettings:arrangeBy grid" "$HOME/Library/Preferences/com.apple.finder.plist" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Set :StandardViewSettings:IconViewSettings:arrangeBy grid" "$HOME/Library/Preferences/com.apple.finder.plist" 2>/dev/null || true
+
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+
+defaults write com.apple.frameworks.diskimages auto-open-ro-root -bool true
+defaults write com.apple.frameworks.diskimages auto-open-rw-root -bool true
+
+defaults write com.apple.NetworkBrowser BrowseAllInterfaces -bool true
+
+###############################################################################
+# Spotlight                                                                   #
+###############################################################################
+
+defaults write com.apple.spotlight orderedItems -array \
+  '{"enabled" = 1;"name" = "APPLICATIONS";}' \
+  '{"enabled" = 1;"name" = "MENU_EXPRESSION";}' \
+  '{"enabled" = 1;"name" = "CONTACT";}' \
+  '{"enabled" = 1;"name" = "MENU_CONVERSION";}' \
+  '{"enabled" = 1;"name" = "MENU_DEFINITION";}' \
+  '{"enabled" = 1;"name" = "SOURCE";}' \
+  '{"enabled" = 1;"name" = "DOCUMENTS";}' \
+  '{"enabled" = 1;"name" = "EVENT_TODO";}' \
+  '{"enabled" = 1;"name" = "DIRECTORIES";}' \
+  '{"enabled" = 1;"name" = "FONTS";}' \
+  '{"enabled" = 1;"name" = "IMAGES";}' \
+  '{"enabled" = 1;"name" = "MESSAGES";}' \
+  '{"enabled" = 1;"name" = "MOVIES";}' \
+  '{"enabled" = 1;"name" = "MUSIC";}' \
+  '{"enabled" = 1;"name" = "MENU_OTHER";}' \
+  '{"enabled" = 1;"name" = "PDF";}' \
+  '{"enabled" = 1;"name" = "PRESENTATIONS";}' \
+  '{"enabled" = 0;"name" = "MENU_SPOTLIGHT_SUGGESTIONS";}' \
+  '{"enabled" = 1;"name" = "SPREADSHEETS";}' \
+  '{"enabled" = 1;"name" = "SYSTEM_PREFS";}' \
+  '{"enabled" = 0;"name" = "TIPS";}' \
+  '{"enabled" = 0;"name" = "BOOKMARKS";}'
+
+###############################################################################
+# Built-in Utilities, Updates & Messages                                      #
+###############################################################################
+
+defaults write com.apple.terminal StringEncodings -array 4
+defaults write com.apple.terminal SecureKeyboardEntry -bool true
+defaults write com.apple.terminal ShowLineMarks -int 0
+
+defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
+
+defaults write com.apple.ActivityMonitor OpenMainWindow -bool true
+defaults write com.apple.ActivityMonitor IconType -int 5
+defaults write com.apple.ActivityMonitor ShowCategory -int 0
+
+defaults write com.apple.DiskUtility DUDebugMenuEnabled -bool true
+defaults write com.apple.DiskUtility advanced-image-options -bool true
+
+defaults write com.apple.appstore WebKitDeveloperExtras -bool true
+defaults write com.apple.appstore ShowDebugMenu -bool true
+
+defaults write com.apple.SoftwareUpdate AutomaticCheckEnabled -bool true
+defaults write com.apple.SoftwareUpdate ScheduleFrequency -int 1
+defaults write com.apple.SoftwareUpdate AutomaticDownload -int 1
+defaults write com.apple.SoftwareUpdate CriticalUpdateInstall -int 1
+
+defaults write com.apple.commerce AutoUpdate -bool true
+defaults write com.apple.commerce AutoUpdateRestartRequired -bool true
+
+defaults write com.apple.ImageCapture disableHotPlug -bool true
+
+defaults write com.apple.messageshelper.MessageController SOInputLineSettings -dict-add "automaticQuoteSubstitutionEnabled" -bool false
+
+###############################################################################
+# Chrome & Transmission                                                       #
+###############################################################################
+
+defaults write com.google.Chrome DisablePrintPreview -bool true
+defaults write com.google.Chrome PMPrintingExpandedStateForPrint2 -bool true
+
+defaults write com.google.Chrome.canary DisablePrintPreview -bool true
+defaults write com.google.Chrome.canary PMPrintingExpandedStateForPrint2 -bool true
+
+defaults write org.m0k.transmission UseIncompleteDownloadFolder -bool true
+defaults write org.m0k.transmission IncompleteDownloadFolder -string "${HOME}/Downloads/IncompleteTorrents"
+defaults write org.m0k.transmission DownloadLocationConstant -bool true
+defaults write org.m0k.transmission DownloadAsk -bool false
+defaults write org.m0k.transmission MagnetOpenAsk -bool false
+defaults write org.m0k.transmission CheckRemoveDownloading -bool true
+defaults write org.m0k.transmission DeleteOriginalTorrent -bool true
+defaults write org.m0k.transmission WarningDonate -bool false
+defaults write org.m0k.transmission WarningLegal -bool false
+defaults write org.m0k.transmission BlocklistNew -bool true
+defaults write org.m0k.transmission BlocklistURL -string "https://raw.githubusercontent.com/ktsaou/blocklist-ipsets/master/firehol_level1.netset"
+defaults write org.m0k.transmission BlocklistAutoUpdate -bool true
+defaults write org.m0k.transmission EncryptionRequire -bool true
+defaults write org.m0k.transmission RandomPort -bool true
+
+###############################################################################
+# Sandboxed Apps (Require Terminal Full Disk Access if TCC blocks writes)     #
+###############################################################################
+
+PREVIEW_PLIST="$HOME/Library/Containers/com.apple.Preview/Data/Library/Preferences/com.apple.Preview.plist"
+SAFARI_PLIST="$HOME/Library/Containers/com.apple.Safari/Data/Library/Preferences/com.apple.Safari.plist"
+MAIL_PLIST="$HOME/Library/Containers/com.apple.mail/Data/Library/Preferences/com.apple.mail.plist"
+TEXTEDIT_PLIST="$HOME/Library/Containers/com.apple.TextEdit/Data/Library/Preferences/com.apple.TextEdit.plist"
+QT_PLIST="$HOME/Library/Containers/com.apple.QuickTimePlayerX/Data/Library/Preferences/com.apple.QuickTimePlayerX.plist"
+
+sandbox_defaults_write "com.apple.Preview" "$PREVIEW_PLIST" PVImageRespectDPIForScaleMode -int 2
+
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AlwaysRestoreSessionAtLaunch -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" OpenPrivateWindowWhenNotRestoringSessionAtLaunch -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" ExcludePrivateWindowWhenRestoringSessionAtLaunch -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" HomePage -string "about:blank"
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoOpenSafeDownloads -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" ShowStandaloneTabBar -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" EnableNarrowTabs -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoFillFromAddressBook -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoFillPasswords -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoFillCreditCardData -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoFillMiscellaneousForms -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" SearchProviderShortName -string "Google"
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" PrivateSearchEngineUsesNormalSearchEngineToggle -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" PrivateSearchProviderShortName -string "Ecosia"
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" UniversalSearchEnabled -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebsiteSpecificSearchEnabled -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" PreloadTopHit -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" SuppressSearchSuggestions -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" ShowFavoritesUnderSmartSearchField -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" ShowFullURLInSmartSearchField -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WarnAboutFraudulentWebsites -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" BlockStoragePolicy -int 2
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "WebKitPreferences.storageBlockingPolicy" -int 1
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebKitStorageBlockingPolicy -int 1
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "WebKitPreferences.privateClickMeasurementEnabled" -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebKitTabToLinksPreferenceKey -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "com.apple.Safari.ContentPageGroupIdentifier.WebKit2TabsToLinks" -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "com.apple.Safari.ContentPageGroupIdentifier.WebKit2BackspaceKeyNavigationEnabled" -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" DebugSnapshotsUpdatePolicy -int 2
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" IncludeDevelopMenu -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebKitDeveloperExtrasEnabledPreferenceKey -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "WebKitPreferences.developerExtrasEnabled" -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" IncludeInternalDebugMenu -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" FindOnPageMatchesWordStartsOnly -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" ProxiesInBookmarksBar -array
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebContinuousSpellCheckingEnabled -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebAutomaticSpellingCorrectionEnabled -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebKitPluginsEnabled -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "com.apple.Safari.ContentPageGroupIdentifier.WebKit2PluginsEnabled" -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebKitJavaEnabled -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaEnabled" -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaEnabledForLocalFiles" -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" WebKitJavaScriptCanOpenWindowsAutomatically -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" "com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaScriptCanOpenWindowsAutomatically" -bool false
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" SendDoNotTrackHTTPHeader -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" InstallExtensionUpdatesAutomatically -bool true
+
+sandbox_defaults_write "com.apple.mail" "$MAIL_PLIST" SuppressDeliveryFailure -bool true
+sandbox_defaults_write "com.apple.mail" "$MAIL_PLIST" DisableReplyAnimations -bool true
+sandbox_defaults_write "com.apple.mail" "$MAIL_PLIST" DisableSendAnimations -bool true
+sandbox_defaults_write "com.apple.mail" "$MAIL_PLIST" DisableInlineAttachmentViewing -bool true
+sandbox_defaults_write "com.apple.mail" "$MAIL_PLIST" AutoReplyFormat -bool true
+sandbox_defaults_write "com.apple.mail" "$MAIL_PLIST" SpellCheckingBehavior -string "InlineSpellCheckingEnabled"
+
+sandbox_defaults_write "com.apple.mail-shared" "com.apple.mail-shared" AddressDisplayMode -int 3
+sandbox_defaults_write "com.apple.mail-shared" "com.apple.mail-shared" AlertForNonmatchingDomains -bool false
+sandbox_defaults_write "com.apple.mail-shared" "com.apple.mail-shared" ExpandPrivateAliases -bool true
+
+sandbox_defaults_write "com.apple.AddressBook" "com.apple.AddressBook" ABShowDebugMenu -bool true
+
+sandbox_defaults_write "com.apple.TextEdit" "$TEXTEDIT_PLIST" RichText -int 0
+sandbox_defaults_write "com.apple.TextEdit" "$TEXTEDIT_PLIST" PlainTextEncoding -int 4
+sandbox_defaults_write "com.apple.TextEdit" "$TEXTEDIT_PLIST" PlainTextEncodingForWrite -int 4
+
+sandbox_defaults_write "com.apple.QuickTimePlayerX" "$QT_PLIST" MGPlayMovieOnOpen -bool true
+
+if (( ${#skipped_sandbox_domains[@]} > 0 )); then
+  print -u2 "NOTE: Skipped sandboxed macOS preference domain(s) (grant Full Disk Access to your terminal and re-run to apply): ${(ok)skipped_sandbox_domains}"
+fi
+
+###############################################################################
+# Restart Affected Services                                                   #
+###############################################################################
+
+for app in "cfprefsd" "Finder" "Dock" "SystemUIServer"; do
+  killall "$app" &>/dev/null || true
+done
+{{ end -}}

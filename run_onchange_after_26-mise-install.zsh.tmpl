@@ -1,0 +1,15 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+# mise config sha256: {{ include "dot_config/mise/config.toml" | sha256sum }}
+set -euo pipefail
+umask 077
+
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+
+"$HOME/.local/bin/mise" install
+
+if java_path="$("$HOME/.local/bin/mise" where java 2>/dev/null)" && [[ -d "$java_path" ]]; then
+  mkdir -p "$HOME/.jdks"
+  ln -sfn "$java_path" "$HOME/.jdks/temurin-25"
+fi
+{{ end -}}

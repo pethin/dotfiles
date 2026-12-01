@@ -1,0 +1,102 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+set -euo pipefail
+umask 077
+
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/MacGPG2/bin:$PATH"
+export PNPM_HOME="$HOME/Library/pnpm"
+
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+
+arch="$(uname -m)"
+if [[ "$arch" == "arm64" ]]; then
+  rust_arch="aarch64"
+  pnpm_arch="arm64"
+else
+  rust_arch="x86_64"
+  pnpm_arch="x64"
+fi
+
+# 1. mise (GPG-signed installer verified against embedded release key)
+if ! { [[ -x "$HOME/.local/bin/mise" ]] && "$HOME/.local/bin/mise" --version &>/dev/null; }; then
+  gnupghome="$tmpdir/gnupg"
+  mkdir -p "$gnupghome"
+  chmod 700 "$gnupghome"
+
+  cat <<'__MISE_GPG_KEY__' > "$tmpdir/mise-gpg-key.asc"
+{{ include ".chezmoitemplates/mise-gpg-key.asc" -}}
+__MISE_GPG_KEY__
+
+  GNUPGHOME="$gnupghome" /usr/local/MacGPG2/bin/gpg --batch --quiet --import "$tmpdir/mise-gpg-key.asc"
+  curl --proto '=https' --tlsv1.2 -fsSL "https://mise.jdx.dev/install.sh.sig" -o "$tmpdir/mise-install.sh.sig"
+  GNUPGHOME="$gnupghome" /usr/local/MacGPG2/bin/gpg --batch \
+    --status-file "$tmpdir/mise-gpg-status.txt" \
+    --output "$tmpdir/mise-install.sh" \
+    --decrypt "$tmpdir/mise-install.sh.sig"
+
+  grep -q 'VALIDSIG 24853EC9F655CE80B48E6C3A8B81C9D17413A06D' "$tmpdir/mise-gpg-status.txt"
+  mkdir -p "$HOME/.local/bin"
+  MISE_INSTALL_PATH="$HOME/.local/bin/mise" sh "$tmpdir/mise-install.sh"
+fi
+
+# 2. uv (pinned release SHA-256 verified installer; preserves uv self update receipt)
+if ! { [[ -x "$HOME/.local/bin/uv" ]] && "$HOME/.local/bin/uv" --version &>/dev/null; }; then
+  UV_TAG="0.13.10"
+  UV_SHA256="51781aafe6950cc659f79873e1bdca55fbb9da6e0ef650bf98093a0f0aaaf453"
+  curl --proto '=https' --tlsv1.2 -fsSL \
+    "https://github.com/astral-sh/uv/releases/download/${UV_TAG}/uv-installer.sh" \
+    -o "$tmpdir/uv-installer.sh"
+  printf '%s  %s\n' "$UV_SHA256" "$tmpdir/uv-installer.sh" | shasum -a 256 -c -
+  mkdir -p "$HOME/.local/bin"
+  UV_NO_MODIFY_PATH=1 UV_INSTALL_DIR="$HOME/.local/bin" sh "$tmpdir/uv-installer.sh"
+fi
+
+# 3. pnpm + Node runtime (GitHub Artifact Attestation verified binary)
+if ! { { [[ -x "$PNPM_HOME/pnpm" ]] && "$PNPM_HOME/pnpm" --version &>/dev/null; } || { [[ -x "$PNPM_HOME/bin/pnpm" ]] && "$PNPM_HOME/bin/pnpm" --version &>/dev/null; }; }; then
+  PNPM_TAG="v12.25.1"
+  mkdir -p "$PNPM_HOME" "$PNPM_HOME/bin"
+  # Remove stale/broken shims (e.g. Nix-linked node or missing global v11 store)
+  rm -f "$PNPM_HOME/bin/pnpm" "$PNPM_HOME/bin/pn" "$PNPM_HOME/bin/pnpx" "$PNPM_HOME/bin/pnx" \
+        "$PNPM_HOME/bin/node" "$PNPM_HOME/bin/.pnpm-shim-v1-node-target"
+
+  curl --proto '=https' --tlsv1.2 -fsSL \
+    "https://github.com/pnpm/pnpm/releases/download/${PNPM_TAG}/pnpm-darwin-${pnpm_arch}.tar.gz" \
+    -o "$tmpdir/pnpm-darwin-${pnpm_arch}.tar.gz"
+  gh attestation verify "$tmpdir/pnpm-darwin-${pnpm_arch}.tar.gz" --repo pnpm/pnpm
+
+  mkdir -p "$tmpdir/pnpm-extract"
+  tar -xzf "$tmpdir/pnpm-darwin-${pnpm_arch}.tar.gz" -C "$tmpdir/pnpm-extract"
+  pnpm_bin="$(find "$tmpdir/pnpm-extract" -type f -name pnpm | head -n 1)"
+  [[ -n "$pnpm_bin" ]]
+  install -m 0755 "$pnpm_bin" "$PNPM_HOME/pnpm"
+
+  if "$PNPM_HOME/pnpm" runtime --help &>/dev/null; then
+    "$PNPM_HOME/pnpm" runtime set node lts -g
+  else
+    "$PNPM_HOME/pnpm" env use --global lts
+  fi
+fi
+
+# 4. rustup (official SHA-256 verified binary)
+if ! { [[ -x "$HOME/.cargo/bin/rustup" ]] && "$HOME/.cargo/bin/rustup" --version &>/dev/null; }; then
+  curl --proto '=https' --tlsv1.2 -fsSL \
+    "https://static.rust-lang.org/rustup/dist/${rust_arch}-apple-darwin/rustup-init" \
+    -o "$tmpdir/rustup-init"
+  curl --proto '=https' --tlsv1.2 -fsSL \
+    "https://static.rust-lang.org/rustup/dist/${rust_arch}-apple-darwin/rustup-init.sha256" \
+    -o "$tmpdir/rustup-init.sha256"
+  (cd "$tmpdir" && shasum -a 256 -c rustup-init.sha256)
+  chmod +x "$tmpdir/rustup-init"
+  "$tmpdir/rustup-init" -y --no-modify-path
+fi
+
+# 5. dotnetup (pinned script SHA-256 + internal binary SHA-512 verification)
+if ! { [[ -x "$HOME/.dotnetup/dotnetup" ]] && "$HOME/.dotnetup/dotnetup" --version &>/dev/null; }; then
+  DOTNETUP_SHA256="80a245a04653a3fb9342ced0b9fa623a19e4611f27809c5a5d956d86e2ac66ed"
+  curl --proto '=https' --tlsv1.2 -fsSL "https://aka.ms/dotnetup/get-dotnetup.sh" -o "$tmpdir/get-dotnetup.sh"
+  printf '%s  %s\n' "$DOTNETUP_SHA256" "$tmpdir/get-dotnetup.sh" | shasum -a 256 -c -
+  /bin/bash "$tmpdir/get-dotnetup.sh" --install-dir "$HOME/.dotnetup"
+  "$HOME/.dotnetup/dotnetup" init --interactive false
+fi
+{{ end -}}

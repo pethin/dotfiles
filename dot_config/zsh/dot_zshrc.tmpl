@@ -1,0 +1,82 @@
+typeset -U path cdpath fpath manpath
+
+if [[ -n "${HOMEBREW_PREFIX:-}" && -d "${HOMEBREW_PREFIX}/share/zsh/site-functions" ]]; then
+  fpath=("${HOMEBREW_PREFIX}/share/zsh/site-functions" $fpath)
+fi
+
+# Use emacs keymap as the default.
+bindkey -e
+
+if (( $+commands[gdircolors] )) && [[ -r "$HOME/.dir_colors" ]]; then
+  eval "$(gdircolors -b "$HOME/.dir_colors")"
+fi
+
+autoload -U compinit && compinit
+
+if [[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+  source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+  ZSH_AUTOSUGGEST_STRATEGY=(history)
+fi
+
+HISTSIZE="10000"
+SAVEHIST="10000"
+
+HISTFILE="$ZDOTDIR/.zsh_history"
+mkdir -p "$(dirname "$HISTFILE")"
+
+if [[ $options[zle] = on ]] && (( $+commands[fzf] )); then
+  source <(fzf --zsh)
+fi
+
+# Set shell options
+set_opts=(
+  HIST_FCNTL_LOCK HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
+  NO_APPEND_HISTORY NO_EXTENDED_HISTORY NO_HIST_EXPIRE_DUPS_FIRST
+  NO_HIST_FIND_NO_DUPS NO_HIST_IGNORE_ALL_DUPS NO_HIST_SAVE_NO_DUPS
+)
+for opt in "${set_opts[@]}"; do
+  setopt "$opt"
+done
+unset opt set_opts
+
+if [[ -n "${WEZTERM_EXECUTABLE_DIR:-}" && -r "$WEZTERM_EXECUTABLE_DIR/../Resources/wezterm.sh" ]]; then
+  source "$WEZTERM_EXECUTABLE_DIR/../Resources/wezterm.sh"
+fi
+
+if [[ $TERM == "xterm-"* ]]; then
+  bindkey "\e[1;3D" backward-word
+  bindkey "\e[1;3C" forward-word
+else
+  bindkey "\e\e[D" backward-word
+  bindkey "\e\e[C" forward-word
+fi
+bindkey "^[[H" beginning-of-line
+bindkey "^[[F" end-of-line
+
+if [[ $TERM != "dumb" ]] && (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+fi
+
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+# dotnetup: begin
+if [ -x '{{ .chezmoi.homeDir }}/.dotnetup/dotnetup' ]; then
+    eval "$('{{ .chezmoi.homeDir }}/.dotnetup/dotnetup' env script --shell zsh --dotnet --dotnetup)"
+fi
+# dotnetup: end
+
+alias -- cp='cp -c'
+alias -- eza='eza --git'
+alias -- la='eza -a'
+alias -- ll='eza -l'
+alias -- lla='eza -la'
+alias -- ls=eza
+alias -- lt='eza --tree'
+alias -- dot-update='brew update && brew upgrade && chezmoi upgrade && mise self-update && mise upgrade && uv self update && pnpm self-update && rustup update && dotnetup self update && dotnetup update'
+
+if [[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+  source "${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  ZSH_HIGHLIGHT_HIGHLIGHTERS=(main)
+fi

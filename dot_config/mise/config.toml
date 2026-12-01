@@ -1,0 +1,14 @@
+[settings]
+slsa = true
+github_attestations = true
+
+[settings.aqua]
+cosign = true
+minisign = true
+slsa = true
+github_attestations = true
+
+[tools]
+java = "temurin-25"
+wasmtime = "latest"
+zig = "latest"

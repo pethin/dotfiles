@@ -1,0 +1,21 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+# Brewfile sha256: {{ include "dot_config/homebrew/Brewfile" | sha256sum }}
+set -euo pipefail
+umask 077
+
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+if [[ -d /Applications/WezTerm.app ]] && ! brew list --cask wezterm &>/dev/null; then
+  NONINTERACTIVE=1 brew install --cask --adopt wezterm
+fi
+
+brewfile="$HOME/.config/homebrew/Brewfile"
+if { [[ -n "${NONINTERACTIVE:-}" ]] || [[ ! -t 0 ]]; } && ! sudo -n true 2>/dev/null && [[ -x /usr/local/MacGPG2/bin/gpg ]] && ! brew list --cask gpg-suite-no-mail &>/dev/null; then
+  HOMEBREW_BUNDLE_CASK_SKIP="${HOMEBREW_BUNDLE_CASK_SKIP:+${HOMEBREW_BUNDLE_CASK_SKIP} }gpg-suite-no-mail" \
+    brew bundle --file="$brewfile"
+  print -u2 "NOTE: Skipped cask 'gpg-suite-no-mail' in non-interactive run (requires sudo; /usr/local/MacGPG2/bin/gpg already installed). Run interactively: brew install --cask gpg-suite-no-mail"
+else
+  brew bundle --file="$brewfile"
+fi
+{{ end -}}

@@ -1,0 +1,42 @@
+# Shell & CLI
+brew "bash"
+brew "bat"
+brew "coreutils"                  # provides gdircolors for ~/.dir_colors
+brew "eza"
+brew "fzf"
+brew "gh"
+brew "git"
+brew "git-lfs"
+brew "gitsign"
+brew "helix"
+brew "mas"
+brew "pkgconf"
+brew "ripgrep"
+brew "starship"
+brew "wget2"
+brew "zsh"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+
+# Domain / Native Tools
+brew "exiftool"
+brew "faust"
+brew "ffmpeg-full"                # keg-only: added to PATH & PKG_CONFIG_PATH in .zshenv
+brew "imagemagick"
+brew "kind"
+brew "kubernetes-cli"
+brew "lldb"                       # keg-only (pulls llvm): added to PATH in .zshenv
+brew "ngspice"
+brew "oci-cli"
+brew "qemu"
+
+# Non-SDK C Libraries (missing from macOS Xcode SDK)
+brew "libheif"
+brew "libxmlsec1"
+brew "openssl@4"
+brew "xz"
+
+# Casks
+cask "font-jetbrains-mono-nerd-font"
+cask "gpg-suite-no-mail"          # provides /usr/local/MacGPG2/bin/gpg & pinentry-mac
+cask "wezterm"

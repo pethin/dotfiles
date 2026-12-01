@@ -1,0 +1,38 @@
+typeset -U path cdpath fpath manpath
+typeset -TxU PKG_CONFIG_PATH pkg_config_path
+typeset -TxU INFOPATH infopath
+
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+export PNPM_HOME="$HOME/Library/pnpm"
+export DOTNET_ROOT="$HOME/Library/Application Support/dotnetup/dotnet"
+
+typeset -a _user_paths=(
+  "$HOME/.local/bin"
+  "$HOME/.cargo/bin"
+  "$HOME/.dotnetup"
+  "$DOTNET_ROOT"
+  "$HOME/.deno/bin"
+  "$PNPM_HOME/bin"
+  "$PNPM_HOME"
+  "$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
+)
+
+[[ -d /usr/local/MacGPG2/bin ]] && _user_paths+=("/usr/local/MacGPG2/bin")
+
+if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
+  [[ -d "$HOMEBREW_PREFIX/opt/lldb/bin" ]] && _user_paths+=("$HOMEBREW_PREFIX/opt/lldb/bin")
+  [[ -d "$HOMEBREW_PREFIX/opt/ffmpeg-full/bin" ]] && _user_paths+=("$HOMEBREW_PREFIX/opt/ffmpeg-full/bin")
+  pkg_config_path=("${HOMEBREW_PREFIX}/opt/ffmpeg-full/lib/pkgconfig" $pkg_config_path)
+fi
+
+path=($_user_paths $path)
+unset _user_paths
+
+export EDITOR="hx"
+export VISUAL="hx"
+export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+export DOTNET_CLI_TELEMETRY_OPTOUT="1"
+export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$(launchctl getenv SSH_AUTH_SOCK)}"

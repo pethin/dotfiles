@@ -1,0 +1,27 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+set -euo pipefail
+umask 077
+
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  exit 0
+fi
+
+HB_COMMIT="e09ddecb4d4f4a3e776c00c62e010276133d1eed"
+HB_SHA256="34090c61925f5d5c4caca7f1f7089efac33056b1603b4d62b4671d8d22f28fb3"
+
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+
+curl --proto '=https' --tlsv1.2 -fsSL \
+  "https://raw.githubusercontent.com/Homebrew/install/${HB_COMMIT}/install.sh" \
+  -o "$tmpdir/install.sh"
+
+printf '%s  %s\n' "$HB_SHA256" "$tmpdir/install.sh" | shasum -a 256 -c -
+
+if [[ -d /opt/homebrew && -w /opt/homebrew ]] && ! sudo -n true 2>/dev/null; then
+  NONINTERACTIVE=1 HOMEBREW_NO_SUDO=1 /bin/bash "$tmpdir/install.sh"
+else
+  /bin/bash "$tmpdir/install.sh"
+fi
+{{ end -}}

@@ -1,0 +1,12 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+# ssh-add plist sha256: {{ include "private_Library/LaunchAgents/sh.phn.ssh-add.plist" | sha256sum }}
+set -euo pipefail
+umask 077
+
+plist="$HOME/Library/LaunchAgents/sh.phn.ssh-add.plist"
+uid="$(id -u)"
+
+launchctl bootout "gui/$uid" "$plist" 2>/dev/null || true
+launchctl bootstrap "gui/$uid" "$plist"
+{{ end -}}

@@ -1,0 +1,27 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env zsh
+set -euo pipefail
+umask 077
+
+export PATH="/opt/homebrew/bin:$PATH"
+
+if [[ ! -d /Applications/Xcode.app ]]; then
+  mas install 497799835
+fi
+
+if [[ "$(xcode-select -p 2>/dev/null || true)" != "/Applications/Xcode.app/Contents/Developer" ]]; then
+  if sudo -n true 2>/dev/null || { [[ -z "${NONINTERACTIVE:-}" ]] && [[ -t 0 ]]; }; then
+    sudo xcode-select -s /Applications/Xcode.app
+  else
+    print -u2 "NOTE: Run interactively: sudo xcode-select -s /Applications/Xcode.app"
+  fi
+fi
+
+if ! xcodebuild -checkFirstLaunchStatus &>/dev/null; then
+  if sudo -n true 2>/dev/null || { [[ -z "${NONINTERACTIVE:-}" ]] && [[ -t 0 ]]; }; then
+    sudo xcodebuild -license accept
+  else
+    print -u2 "NOTE: Run interactively: sudo xcodebuild -license accept"
+  fi
+fi
+{{ end -}}
