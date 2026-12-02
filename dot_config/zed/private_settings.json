@@ -7,6 +7,10 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "agent_buffer_font_size": 13.0,
+  "markdown_preview": {
+    "font_size": 13.0
+  },
   "context_servers": {
     "lldb": {
       "enabled": false,
@@ -29,14 +33,14 @@
   },
   "use_display_p3": true,
   "buffer_line_height": "comfortable",
-  "agent_ui_font_size": 16.0,
+  "agent_ui_font_size": 15.0,
   "telemetry": {
     "diagnostics": false,
     "metrics": false,
     "anthropic_retention": false
   },
   "icon_theme": "Zed (Default)",
-  "ui_font_size": 16,
+  "ui_font_size": 15.0,
   "buffer_font_size": 13.0,
   "theme": {
     "mode": "system",
