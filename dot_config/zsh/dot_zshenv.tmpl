@@ -31,8 +31,13 @@ fi
 path=($_user_paths $path)
 unset _user_paths
 
-export EDITOR="micro"
-export VISUAL="micro"
+if [[ -n "${SSH_CONNECTION:-}" ]]; then
+  export EDITOR="vi"
+  export VISUAL="vi"
+else
+  export EDITOR="zed --wait"
+  export VISUAL="zed --wait"
+fi
 export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 export DOTNET_CLI_TELEMETRY_OPTOUT="1"
 export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$(launchctl getenv SSH_AUTH_SOCK)}"
