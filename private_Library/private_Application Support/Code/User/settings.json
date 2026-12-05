@@ -151,6 +151,8 @@
   "git.autofetch": true,
   "git.confirmSync": false,
   "git.enableSmartCommit": true,
+  "chat.disableAIFeatures": true,
+  "chat.copilotCliCommand.enabled": false,
   "telemetry.telemetryLevel": "off",
   "security.workspace.trust.enabled": true,
   "extensions.ignoreRecommendations": true,
