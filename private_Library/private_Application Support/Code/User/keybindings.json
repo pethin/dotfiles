@@ -83,5 +83,11 @@
   { "key": "shift+cmd+k", "command": "git.push" },
   { "key": "cmd+t", "command": "-workbench.action.showAllSymbols" },
   { "key": "cmd+t", "command": "git.pull" },
-  { "key": "alt+cmd+z", "command": "git.revertSelectedRanges", "when": "editorTextFocus && !editorReadonly" }
+  { "key": "alt+cmd+z", "command": "git.revertSelectedRanges", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "f7", "command": "workbench.action.compareEditor.nextChange", "when": "textCompareEditorVisible && debugState != 'stopped'" },
+  { "key": "shift+f7", "command": "workbench.action.compareEditor.previousChange", "when": "textCompareEditorVisible" },
+  { "key": "f7", "command": "multiDiffEditor.goToNextChange", "when": "activeEditor == 'multiDiffEditor' && debugState != 'stopped'" },
+  { "key": "shift+f7", "command": "multiDiffEditor.goToPreviousChange", "when": "activeEditor == 'multiDiffEditor'" },
+  { "key": "f7", "command": "pr.goToNextDiffInPr", "when": "activeEditor == 'workbench.editors.textDiffEditor' && (resourcePath in github:unviewedFiles || resourcePath in github:viewedFiles) && debugState != 'stopped'" },
+  { "key": "shift+f7", "command": "pr.goToPreviousDiffInPr", "when": "activeEditor == 'workbench.editors.textDiffEditor' && (resourcePath in github:unviewedFiles || resourcePath in github:viewedFiles)" }
 ]
