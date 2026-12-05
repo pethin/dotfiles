@@ -151,6 +151,8 @@
   "git.autofetch": true,
   "git.confirmSync": false,
   "git.enableSmartCommit": true,
+  "git.mergeEditor": true,
+  "merge-conflict.autoNavigateNextConflict.enabled": true,
   "chat.disableAIFeatures": true,
   "chat.copilotCliCommand.enabled": false,
   "telemetry.telemetryLevel": "off",

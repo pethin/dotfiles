@@ -89,5 +89,7 @@
   { "key": "f7", "command": "multiDiffEditor.goToNextChange", "when": "activeEditor == 'multiDiffEditor' && debugState != 'stopped'" },
   { "key": "shift+f7", "command": "multiDiffEditor.goToPreviousChange", "when": "activeEditor == 'multiDiffEditor'" },
   { "key": "f7", "command": "pr.goToNextDiffInPr", "when": "activeEditor == 'workbench.editors.textDiffEditor' && (resourcePath in github:unviewedFiles || resourcePath in github:viewedFiles) && debugState != 'stopped'" },
-  { "key": "shift+f7", "command": "pr.goToPreviousDiffInPr", "when": "activeEditor == 'workbench.editors.textDiffEditor' && (resourcePath in github:unviewedFiles || resourcePath in github:viewedFiles)" }
+  { "key": "shift+f7", "command": "pr.goToPreviousDiffInPr", "when": "activeEditor == 'workbench.editors.textDiffEditor' && (resourcePath in github:unviewedFiles || resourcePath in github:viewedFiles)" },
+  { "key": "f7", "command": "merge.goToNextUnhandledConflict", "when": "isMergeEditor && debugState != 'stopped'" },
+  { "key": "shift+f7", "command": "merge.goToPreviousUnhandledConflict", "when": "isMergeEditor" }
 ]
