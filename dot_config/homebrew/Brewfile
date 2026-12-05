@@ -46,6 +46,7 @@ cask "wezterm"
 # VS Code Extensions (official first-party only)
 vscode "biomejs.biome"                  # Biome (official)
 vscode "editorconfig.editorconfig"      # EditorConfig (official)
+vscode "github.vscode-github-actions"      # GitHub Actions (official)
 vscode "github.vscode-pull-request-github" # GitHub Pull Requests (official)
 vscode "google.google-antigravity"      # Google Antigravity (official)
 vscode "redhat.vscode-yaml"             # Red Hat (official YAML)
