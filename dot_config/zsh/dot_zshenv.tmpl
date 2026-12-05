@@ -35,8 +35,8 @@ if [[ -n "${SSH_CONNECTION:-}" ]]; then
   export EDITOR="vi"
   export VISUAL="vi"
 else
-  export EDITOR="zed --wait"
-  export VISUAL="zed --wait"
+  export EDITOR="code --wait"
+  export VISUAL="code --wait"
 fi
 export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 export DOTNET_CLI_TELEMETRY_OPTOUT="1"

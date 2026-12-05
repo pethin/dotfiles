@@ -40,5 +40,5 @@ cask "antigravity-cli"
 cask "font-jetbrains-mono-nerd-font"
 cask "gpg-suite-no-mail"          # provides /usr/local/MacGPG2/bin/gpg & pinentry-mac
 cask "paseo"
+cask "visual-studio-code"
 cask "wezterm"
-cask "zed"
