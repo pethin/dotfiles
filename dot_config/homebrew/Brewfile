@@ -42,3 +42,9 @@ cask "gpg-suite-no-mail"          # provides /usr/local/MacGPG2/bin/gpg & pinent
 cask "paseo"
 cask "visual-studio-code"
 cask "wezterm"
+
+# VS Code Extensions (official first-party only)
+vscode "biomejs.biome"                  # Biome (official)
+vscode "editorconfig.editorconfig"      # EditorConfig (official)
+vscode "google.google-antigravity"      # Google Antigravity (official)
+vscode "redhat.vscode-yaml"             # Red Hat (official YAML)
