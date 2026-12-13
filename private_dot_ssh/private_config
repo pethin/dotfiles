@@ -1,3 +1,7 @@
+Host github.com
+  IdentityFile ~/.ssh/id_ecdsa
+  IdentitiesOnly yes
+
 Host *
   IgnoreUnknown UseKeychain
   AddKeysToAgent yes
