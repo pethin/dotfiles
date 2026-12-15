@@ -249,6 +249,7 @@ sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" ExcludePrivateWindowWh
 sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" HomePage -string "about:blank"
 sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoOpenSafeDownloads -bool false
 sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" ShowStandaloneTabBar -bool true
+sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" TabBarStyle -int 2
 sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" EnableNarrowTabs -bool false
 sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoFillFromAddressBook -bool true
 sandbox_defaults_write "com.apple.Safari" "$SAFARI_PLIST" AutoFillPasswords -bool true
